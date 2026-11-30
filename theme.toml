@@ -9,6 +9,7 @@ homepage = "https://github.com/arjunkrishnababu96/basics"
 tags = ["minimal", "blog", "personal", "simple", "basic", "clean"]
 features = []
 min_version = "0.38"
+syntax = "kotlin"
 
 [author]
   name = "Arjun Krishna Babu"

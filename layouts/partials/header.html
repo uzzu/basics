@@ -1,17 +1,22 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <title>{{.Title}}</title>
+        <title>${page.title}</title>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
-        {{ template "_internal/opengraph.html" . }}
-        {{ with $.Site.Params.twitterID }}<meta name="twitter:card" content="summary"/>
-        <meta name="twitter:site" content="{{ . }}"/>{{ with $.Params.Images }}
-        <meta name="twitter:image" content="{{ index . 0 | absURL }}"/>{{ else }}{{ with $.Site.Params.twitterImage }}
-        <meta name="twitter:image" content="{{ . | absURL }}"/>{{ end }}{{ end }}{{ end }}
-        {{ with .OutputFormats.Get "rss" -}}
-        {{ printf `<link rel="%s" type="%s" href="%s" title="%s" />` .Rel .MediaType.Type .Permalink $.Site.Title | safeHTML }}
-        {{ end -}}
+        ${ partial("opengraph.html") }
+        ${ site.params.twitterid?.let { twitterID ->
+        <meta name="twitter:card" content="summary"/>
+        <meta name="twitter:site" content="${twitterID}"/>
+        ${ if (page.params.images != null) {
+        <meta name="twitter:image" content="${absURL(page.params.images[0])}"/>
+        } else if (site.params.twitterimage != null) {
+        <meta name="twitter:image" content="${absURL(site.params.twitterimage)}"/>
+        } }
+        } }
+        ${ page.outputFormats.Get("rss")?.let {
+        ${safeHTML("<link rel=\"${it.rel}\" type=\"${it.mediaType.type}\" href=\"${it.permalink}\" title=\"${site.title}\" />")}
+        } }
         <link rel="preconnect" href="https://fonts.gstatic.com">
         <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400&family=Ubuntu+Mono&family=Ubuntu:wght@400&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
@@ -41,16 +46,20 @@
 
           <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
             <div class="navbar-nav">
-              <a class="nav-item nav-link {{ if eq .RelPermalink "/" }}active{{ end }}" href="/">Home</a>
-              {{ with .Site.Params.github }}<a class="nav-item nav-link" href="https://github.com/{{ . }}" target="_blank">GitHub</a>{{ end }}
-              {{ with .Site.Params.gitlab }}<a class="nav-item nav-link" href="https://gitlab.com/{{ . }}" target="_blank">GitLab</a>{{ end }}
-              <a class="nav-item nav-link {{ if eq .RelPermalink "/about.html" }}active{{ end }}" href="/about.html">About</a>
-              <a class="nav-item nav-link {{ if eq .RelPermalink "/index.xml" }}active{{ end }}" href="/index.xml">RSS</a>
+              <a class="nav-item nav-link ${ if (page.relPermalink == "/") "active" else "" }" href="/">Home</a>
+              ${ site.params.github?.let {
+              <a class="nav-item nav-link" href="https://github.com/${it}" target="_blank">GitHub</a>
+              } }
+              ${ site.params.gitlab?.let {
+              <a class="nav-item nav-link" href="https://gitlab.com/${it}" target="_blank">GitLab</a>
+              } }
+              <a class="nav-item nav-link ${ if (page.relPermalink == "/about.html") "active" else "" }" href="/about.html">About</a>
+              <a class="nav-item nav-link ${ if (page.relPermalink == "/index.xml") "active" else "" }" href="/index.xml">RSS</a>
             </div>
           </div>
         </nav>
 
         <section id="page-title">
-          <h1><a href="/">{{ .Site.Title | default "Basics" }}</a></h1>
+          <h1><a href="/">${site.title.ifEmpty { "Basics" }}</a></h1>
           <h6>Software Design, and my life.</h6>
         </section>
