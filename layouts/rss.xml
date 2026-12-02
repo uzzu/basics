@@ -5,7 +5,7 @@
     <link>${page.permalink}</link>
     ${ site.params.images?.let { images ->
     <image>
-      <url>${absURL(images[0])}</url>
+      <url>${absUrl(images[0])}</url>
       <title>${site.title}</title>
       <link>${page.permalink}</link>
     </image>
@@ -22,16 +22,16 @@
     <copyright>${site.copyright}</copyright>
     } }
     ${ if (!page.date.isZero) {
-    <lastBuildDate>${safeHTML(page.date.format("E, dd MMM yyyy HH:mm:ss Z"))}</lastBuildDate>
+    <lastBuildDate>${safeHtml(page.date.format("E, dd MMM yyyy HH:mm:ss Z"))}</lastBuildDate>
     } }
     <atom:link href="${page.permalink}" rel="self" type="application/rss+xml" />
     ${ for (post in site.pages.byDate.reversed().filter { it.section == "post" && it.kind == "page" }.take(15)) {
     <item>
       <title>${post.title}</title>
       <link>${post.permalink}</link>
-      <description>${safeHTML(htmlEscape(post.summary))}</description>
+      <description>${safeHtml(htmlEscape(post.summary))}</description>
       <guid isPermaLink="true">${post.permalink}</guid>
-      <pubDate>${safeHTML(post.date.format("E, dd MMM yyyy HH:mm:ss Z"))}</pubDate>
+      <pubDate>${safeHtml(post.date.format("E, dd MMM yyyy HH:mm:ss Z"))}</pubDate>
       <atom:updated>${post.date.format("yyyy-Md-dd'T'HH:mm:ss'00'Z")}</atom:updated>
       ${ site.params.author?.email?.let { email ->
       <author>${email}${ site.params.author?.name?.let { name -> (${name})} }</author>
