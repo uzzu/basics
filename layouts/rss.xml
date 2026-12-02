@@ -1,27 +1,42 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>{{ $.Site.Title }}</title>
-    <description>Recent content in {{ $.Site.Title }}</description>
-    <link>{{ .Permalink }}</link>{{ if $.Site.Params.images }}
+    <title>${site.title}</title>
+    <description>Recent content in ${site.title}</description>
+    <link>${page.permalink}</link>
+    ${ site.params.images?.let { images ->
     <image>
-      <url>{{ index $.Site.Params.images 0 | absURL }}</url>
-      <title>{{ $.Site.Title }}</title>
-      <link>{{ .Permalink }}</link>
-    </image>{{ end }}<generator>Hugo -- gohugo.io</generator>{{ with .Site.LanguageCode }}
-    <language>{{.}}</language>{{end}}{{ with .Site.Params.Author.email }}
-    <managingEditor>{{.}}{{ with $.Site.Params.Author.name }} ({{.}}){{end}}</managingEditor>{{end}}{{ with .Site.Params.Author.email }}
-    <webMaster>{{.}}{{ with $.Site.Params.Author.name }} ({{.}}){{end}}</webMaster>{{end}}{{ with .Site.Copyright }}
-    <copyright>{{.}}</copyright>{{end}}{{ if not .Date.IsZero }}
-    <lastBuildDate>{{ .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</lastBuildDate>{{ end }}
-    <atom:link href="{{ .Permalink }}" rel="self" type="application/rss+xml" />{{ range first 15 (where (where .Site.Pages.ByDate.Reverse "Section" "post") "Kind" "page") }}
+      <url>${absURL(images[0])}</url>
+      <title>${site.title}</title>
+      <link>${page.permalink}</link>
+    </image>
+    } }
+    <generator>Hugo -- gohugo.io</generator>
+    ${ if (site.languageCode.isNotEmpty()) {
+    <language>${site.languageCode}</language>
+    } }
+    ${ site.params.author?.email?.let { email ->
+    <managingEditor>${email}${ site.params.author?.name?.let { name -> (${name})} }</managingEditor>
+    <webMaster>${email}${ site.params.author?.name?.let { name -> (${name})} }</webMaster>
+    } }
+    ${ if (site.copyright.isNotEmpty()) {
+    <copyright>${site.copyright}</copyright>
+    } }
+    ${ if (!page.date.isZero) {
+    <lastBuildDate>${safeHTML(page.date.format("E, dd MMM yyyy HH:mm:ss Z"))}</lastBuildDate>
+    } }
+    <atom:link href="${page.permalink}" rel="self" type="application/rss+xml" />
+    ${ for (post in site.pages.byDate.reversed().filter { it.section == "post" && it.kind == "page" }.take(15)) {
     <item>
-      <title>{{ .Title }}</title>
-      <link>{{ .Permalink }}</link>
-      <description>{{ .Summary | html }}</description>
-      <guid isPermaLink="true">{{ .Permalink }}</guid>
-      <pubDate>{{ .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</pubDate>
-      <atom:updated>{{ .Date.Format "2006-12-02T15:04:0500-0700" }}</atom:updated>
-      {{ with .Site.Params.Author.email }}<author>{{.}}{{ with $.Site.Params.Author.name }} ({{.}}){{end}}</author>{{end}}
-    </item>{{ end }}
+      <title>${post.title}</title>
+      <link>${post.permalink}</link>
+      <description>${safeHTML(htmlEscape(post.summary))}</description>
+      <guid isPermaLink="true">${post.permalink}</guid>
+      <pubDate>${safeHTML(post.date.format("E, dd MMM yyyy HH:mm:ss Z"))}</pubDate>
+      <atom:updated>${post.date.format("yyyy-Md-dd'T'HH:mm:ss'00'Z")}</atom:updated>
+      ${ site.params.author?.email?.let { email ->
+      <author>${email}${ site.params.author?.name?.let { name -> (${name})} }</author>
+      } }
+    </item>
+    } }
   </channel>
 </rss>

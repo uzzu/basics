@@ -1,8 +1,9 @@
-{{ define "content" }}
+${ extends("baseof") }
+${ block("content") {
 <div class="blog-post">
-  <h1>{{ .Title }}</h1>
+  <h1>${page.title}</h1>
   <div class="blog-post-content">
-    {{ .Content }}
+    ${page.content}
   </div>
 </div>
-{{ end }}
+} }
